@@ -562,8 +562,8 @@ export function hasStationService(
 
 /**
  * Picks the headline weekday/weekend grades and operator label for a station hub badge.
- * Prefers operating rows (`wdGrade !== '—'`) ordered via `compareGradePairs`, falling back
- * to the first matching row (`'—'` if absent) and `station.name` when no service operates.
+ * Uses the best weekend service when no matching row operates on weekdays.
+ * If no matching service operates, the badge uses dashes and the station name.
  */
 export function pickStationSummaryGrades(
   station: StationHubSnapshot,
@@ -579,13 +579,9 @@ export function pickStationSummaryGrades(
         )
       : station.destinations;
 
-  const best = pickBestGradeRow(rows.filter((r) => r.wdGrade !== '—'));
+  const best = pickBestGradeRow(rows);
   if (!best) {
-    return {
-      wd: rows[0]?.wdGrade ?? '—',
-      we: rows[0]?.weGrade ?? '—',
-      operatorLabel: station.name,
-    };
+    return {wd: '—', we: '—', operatorLabel: station.name};
   }
   return {wd: best.wdGrade, we: best.weGrade, operatorLabel: best.operator};
 }
